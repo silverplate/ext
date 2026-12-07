@@ -21,7 +21,7 @@ class Xml
                 if ($_attrValue === '') continue;
 
                 $key = static::normalize($_key);
-                $attrValue = str_replace('&', '&amp;', $_attrValue);
+                $attrValue = str_replace('&', '&amp;', $_attrValue ?? '');
 
                 if (strpos($key, 'is-') !== 0) $xml .= " $key=\"$attrValue\"";
                 else if ($attrValue)           $xml .= " $key=\"true\"";
@@ -97,7 +97,7 @@ class Xml
 
     public static function number($_name, $_number, $_attrs = null)
     {
-        $value = Number::format(abs($_number));
+        $value = Number::format(abs($_number ?? 0));
         if ($_number < 0) $value = '&minus;' . $value;
 
         $attrs = $_attrs ?: [];

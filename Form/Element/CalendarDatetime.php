@@ -149,7 +149,7 @@ class CalendarDatetime extends Element
 
         } else {
             $args = func_get_args();
-            call_user_func_array('parent::setValue', $args);
+            parent::setValue(...$args);
         }
     }
 }

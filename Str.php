@@ -9,7 +9,7 @@ class Str
      * @param array $_separators
      * @return array
      */
-    protected static function _split($_string, array $_separators = null)
+    protected static function _split($_string, ?array $_separators = null)
     {
         $res = array('');
         $lc = strtolower($_string);
@@ -45,7 +45,7 @@ class Str
      * @param array $_separators
      * @return string
      */
-    public static function underline($_string, array $_separators = null)
+    public static function underline($_string, ?array $_separators = null)
     {
         return implode('_', static::_split($_string, $_separators));
     }
@@ -55,7 +55,7 @@ class Str
      * @param array $_separators
      * @return string
      */
-    public static function dash($_string, array $_separators = null)
+    public static function dash($_string, ?array $_separators = null)
     {
         return implode('-', static::_split($_string, $_separators));
     }
@@ -100,7 +100,7 @@ class Str
      */
     public static function isEmail($_email)
     {
-        return (boolean) preg_match(
+        return (bool) preg_match(
             '/^[0-9a-zA-Z_.-]+@([0-9a-zA-Z][0-9a-zA-Z-]*\.)+[a-zA-Z]{2,8}$/',
 //             '/^[0-9a-zA-Z_][0-9a-zA-Z_.-]*[0-9a-zA-Z_-]@([0-9a-zA-Z][0-9a-zA-Z-]*\.)+[a-zA-Z]{2,4}$/',
             $_email
@@ -316,7 +316,7 @@ class Str
     public static function cut($_string, $_length)
     {
         $result = '';
-        $string = html_entity_decode(strip_tags(trim($_string)));
+        $string = html_entity_decode(strip_tags(trim($_string ?? '')));
 
         if (mb_strlen($string) > $_length) {
             $l = 0;

@@ -74,8 +74,10 @@ class Mysqli extends \Mysqli
      * @param string $_connectionString
      * @param array|null $_sslOptions
      */
-    public function __construct($_connectionString, array $_sslOptions = null)
+    public function __construct($_connectionString, ?array $_sslOptions = null)
     {
+        mysqli_report(MYSQLI_REPORT_OFF);
+
         $connectionString = '';
 
         for ($i = strlen($_connectionString) - 1; $i >= 0; $i--) {
@@ -293,7 +295,7 @@ class Mysqli extends \Mysqli
         $quote = empty($_quote) ? '\'' : $_quote;
         return Number::isNumber($_value)
              ? $_value
-             : $quote . $this->real_escape_string($_value) . $quote;
+             : $quote . $this->real_escape_string($_value ?? '') . $quote;
     }
 
     /**

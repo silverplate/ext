@@ -34,7 +34,7 @@ class Db
      * @return \Ext\Db\Mysqli
      * @throws \Exception
      */
-    public static function init($_connectionString = null, array $_sslOptions = null)
+    public static function init($_connectionString = null, ?array $_sslOptions = null)
     {
         global $gDbConnectionString, $gDbSslOptions;
 

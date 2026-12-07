@@ -188,7 +188,7 @@ class Date
      */
     public static function formatMinutes($_min, $_isShort = false, $_dayHrs = 8)
     {
-        $mins    = abs($_min);
+        $mins    = abs($_min ?? 0);
         $sign    = $_min < 0 ? '−' : '';
         $dayMin  = empty($_dayHrs) ? 0 : 60 * $_dayHrs;
         $days    = $dayMin == 0 ? 0 : floor($mins / $dayMin);

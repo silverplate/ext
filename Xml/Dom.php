@@ -56,12 +56,12 @@ class Dom
     public static function getXml($_source, $_doFormat = false)
     {
         $source = $_source;
-        $source->formatOutput = $_doFormat;
-
         if ($source instanceof \DOMDocument) {
+            $source->formatOutput = $_doFormat;
             return $source->saveXML();
 
         } else if ($source instanceof \DOMElement) {
+            $source->ownerDocument->formatOutput = $_doFormat;
             return $source->ownerDocument->saveXML($source);
         }
 

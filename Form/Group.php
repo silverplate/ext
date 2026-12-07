@@ -49,7 +49,7 @@ class Group
         if (is_null($_isSelected)) {
             return $this->_isSelected;
         } else {
-            $this->_isSelected = (boolean) $_isSelected;
+            $this->_isSelected = (bool) $_isSelected;
             return $this;
         }
     }
