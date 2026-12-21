@@ -184,6 +184,8 @@ class Image extends File
             // Если соотношения отличаются,
             // то нужно обрезать изображение
             if ($cropWidth != $srcWidth || $cropHeight != $srcHeight) {
+                $cropWidth = max(1, (int) $cropWidth);
+                $cropHeight = max(1, (int) $cropHeight);
                 $croppedImage = imagecreatetruecolor($cropWidth, $cropHeight);
                 imagecopy(
                     $croppedImage, $src,
@@ -196,6 +198,8 @@ class Image extends File
                 $srcHeight = $cropHeight;
             }
 
+            $dstWidth = max(1, (int) $dstWidth);
+            $dstHeight = max(1, (int) $dstHeight);
             $newImage = imagecreatetruecolor($dstWidth, $dstHeight);
             imagecopyresampled(
                 $newImage, $src,
