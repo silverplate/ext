@@ -26,7 +26,7 @@ class Image extends File
         $this->_mime = '';
 
         if ($this->getSize() > 0) {
-            $size = getimagesize($this->getPath());
+            $size = @getimagesize($this->getPath());
             if ($size) {
                 $this->_width = $size[0];
                 $this->_height = $size[1];
@@ -142,11 +142,11 @@ class Image extends File
         $srcExtension = $srcImage->getExt();
         $srcWidth     = $srcImage->getWidth();
         $srcHeight    = $srcImage->getHeight();
-        $src          = $srcImage->getGd();
 
-        if (empty($src)) {
-            throw new \Exception('Unknown image type.');
+        if (!$srcWidth || !$srcHeight || !$srcImage->isImage()) {
+            throw new ImageDecodeException('Unsupported image or missing dimensions.');
         }
+        $src = $srcImage->getGd();
 
         $dstWidth = empty($_dstWidth)
                   ? $_dstHeight / $srcHeight * $srcWidth
@@ -212,7 +212,9 @@ class Image extends File
             $dstFilePathWithType = $dstFileInfo['dirname'] . '/' .
                                    $dstFileInfo['filename'] . '.jpg';
             static::createDir($dstFileInfo['dirname']);
-            imagejpeg($newImage, $dstFilePathWithType, $_quality);
+            if (!imagejpeg($newImage, $dstFilePathWithType, $_quality)) {
+                throw new \RuntimeException('Could not write resized image');
+            }
             static::chmod($dstFilePathWithType, 0777);
 
             if (
@@ -233,7 +235,10 @@ class Image extends File
 
             if (!is_file($dstFilePathWithType)) {
                 static::createDir($dstFileInfo['dirname']);
-                copy($srcFilePath, $dstFilePathWithType);
+                if (!copy($srcFilePath, $dstFilePathWithType)) {
+                    static::deleteFile($dstFilePathWithType);
+                    throw new \RuntimeException('Could not copy image');
+                }
                 static::chmod($dstFilePathWithType, 0777);
             }
 
@@ -351,23 +356,17 @@ class Image extends File
     public function getGd()
     {
         if (is_null($this->_gd)) {
-            switch (str_replace('image/', '', $this->getMime())) {
-                case 'jpeg':
-                case 'jpg':
-                    $this->setGd(imagecreatefromjpeg($this->getPath()));
-                    break;
-
-                case 'png':
-                    $this->setGd(imagecreatefrompng($this->getPath()));
-                    break;
-
-                case 'gif':
-                    $this->setGd(imagecreatefromgif($this->getPath()));
-                    break;
-
-                default:
-                    $this->setGd(imagecreatefromgd($this->getPath()));
+            // Corrupt data can have a valid header. GD warns and returns false.
+            $gd = match ($this->getMime()) {
+                'image/jpeg', 'image/jpg' => @imagecreatefromjpeg($this->getPath()),
+                'image/png' => @imagecreatefrompng($this->getPath()),
+                'image/gif' => @imagecreatefromgif($this->getPath()),
+                default => false,
+            };
+            if (!$gd) {
+                throw new ImageDecodeException('Cannot decode image.');
             }
+            $this->setGd($gd);
         }
 
         return $this->_gd;

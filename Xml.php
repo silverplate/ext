@@ -21,7 +21,11 @@ class Xml
                 if ($_attrValue === '') continue;
 
                 $key = static::normalize($_key);
-                $attrValue = str_replace('&', '&amp;', $_attrValue ?? '');
+                $attrValue = htmlspecialchars(
+                    (string) $_attrValue,
+                    ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE | ENT_DISALLOWED,
+                    'UTF-8'
+                );
 
                 if (strpos($key, 'is-') !== 0) $xml .= " $key=\"$attrValue\"";
                 else if ($attrValue)           $xml .= " $key=\"true\"";
